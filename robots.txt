@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://f0lzyyy.github.io/fc-akademiya/sitemap.xml
