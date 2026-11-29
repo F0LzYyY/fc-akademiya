@@ -6,20 +6,33 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "db:migrate": "node scripts/db.mjs migrate",
+    "db:admin": "node scripts/db.mjs admin",
+    "db:reset": "node scripts/db.mjs reset",
+    "test": "playwright test"
   },
   "dependencies": {
-    "next": "16.4.3",
+    "@electric-sql/pglite": "^0.6.1",
+    "@fontsource-variable/manrope": "^5.3.0",
+    "@fontsource-variable/oswald": "^5.3.0",
+    "lucide-react": "^1.83.0",
+    "next": "16.4.6",
+    "pg": "^8.23.1",
     "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "react-dom": "19.3.0",
+    "react-markdown": "^10.1.0",
+    "sharp": "^0.35.5",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.1",
     "@tailwindcss/turbopack": "^4",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.4.3",
+    "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",
     "typescript": "^5"
   }

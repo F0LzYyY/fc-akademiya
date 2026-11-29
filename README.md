@@ -1,36 +1,118 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ФК «Академия» · Энгельс
 
-## Getting Started
+Клубный сайт и закрытая панель управления. На главной собраны главная новость, лента, матч-центр и ссылка на информационный стенд. Команды, тренеры, инфраструктура, экипировка и контакты открываются из основного меню.
 
-First, run the development server:
+## Локальный запуск
+
+Нужен Node.js 24 LTS. В PowerShell при ограничении выполнения сценариев используйте `npm.cmd` вместо `npm`.
 
 ```bash
+npm ci
+npm run db:migrate
+npm run db:admin -- director "Руководитель клуба"
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Откройте [сайт](http://localhost:3000) и [панель управления](http://localhost:3000/admin). В примере логин `director`. Руководитель может выбрать другой логин и сам дважды ввести пароль в скрытом приглашении терминала. Пароль из примера отсутствует, его нужно выбрать при создании аккаунта. Смена пароля выполняется через `npm run db:reset -- director` с отзывом активных сессий. Пользователи, ранее входившие через email, могут использовать этот адрес как логин.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+В разработке база по умолчанию размещается в `.data/postgres`. Перед миграциями и командами управления аккаунтами остановите локальный сервер, если он работает с PGlite. Для внешнего PostgreSQL это ограничение отсутствует.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Разделы
 
-## Learn More
+| Маршрут | Содержание |
+| --- | --- |
+| `/` | Главная новость, последние публикации, матч-центр и анонс стенда |
+| `/board` | Расписание, объявления, матчи и результаты с фильтрами |
+| `/about`, `/contacts`, `/privacy` | История клуба, контакты, маршрут, запись и политика обработки данных |
+| `/teams`, `/teams/[slug]` | Поиск и фильтры, команда, тренировки, тренеры и турнирные матчи |
+| `/coaches`, `/coaches/[slug]` | Тренерский штаб, профили, квалификация и связанные команды |
+| `/matches`, `/matches/[slug]` | Календарь, фильтры, результаты, отчёты и галереи матчей |
+| `/news`, `/news/[slug]` | Категории, поиск, страницы ленты, статьи и отправка ссылки |
+| `/infrastructure`, `/equipment` | Объекты, форма, тренировочный инвентарь и галерея |
 
-To learn more about Next.js, take a look at the following resources:
+## Админ-панель
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- В [тренерском штабе](http://localhost:3000/admin/coaches) добавляйте и публикуйте профили. Доступны фото, имя, должность, команды, специализация, образование, лицензии, опыт, достижения, биография и источник.
+- В разделах команд, матчей, турниров и тренировок задавайте связи, расписание и результаты. В разделе стенда редактируйте объявления, сроки показа, срочность и приоритет.
+- В разделе новостей доступны редактор Markdown, изображения, предпросмотр, категория, SEO, время публикации и архив. В инфраструктуре и экипировке редактируются каталоги и галереи.
+- В медиатеке можно загружать, заменять и удалять изображения. JPEG, PNG и WebP до 8 МБ декодируются через Sharp, оптимизируются и сохраняются вместе с миниатюрами.
+- В настройках задаются эмблема и цвета, главная новость, обложка, подписи, названия пунктов меню, заголовки страниц, тексты о клубе, контакты и параметры формы.
+- Администратор может создать пользователей, выбрать роли, завершить доступ, читать и обрабатывать обращения, просматривать журнал.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Суперадминистратор управляет всеми разделами. Редактор ведёт новости и объявления. Менеджер команд управляет спортивными разделами. Контент-менеджер ведёт инфраструктуру, экипировку, галереи, медиатеку и настройки сайта. Сессии хранятся на сервере, cookie использует HttpOnly, пароли хешируются scrypt.
 
-## Deploy on Vercel
+## База и стек
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Next.js App Router, React, TypeScript, Tailwind CSS, PostgreSQL с драйвером `pg`, PGlite в локальной среде, Zod, Sharp и React Markdown. Миграции в [db](./db) применяются по порядку в транзакции. Время матчей, тренировок и публикаций отображается по часовому поясу Энгельса (`Europe/Saratov`).
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Таблицы | Назначение |
+| --- | --- |
+| `role`, `staff_user`, `staff_session`, `rate_limit`, `audit_log` | Роли, сотрудники, сессии, лимиты запросов и аудит |
+| `news`, `news_category`, `announcement` | Новости и информационный стенд |
+| `team`, `coach`, `team_coach` | Команды, тренеры и связь многие-ко-многим |
+| `match`, `tournament`, `training_schedule` | Календарь, турниры и тренировки |
+| `facility`, `equipment` | Спортивные объекты, экипировка и инвентарь |
+| `media_asset`, `gallery`, `gallery_asset` | Изображения WebP, миниатюры и фотоальбомы |
+| `site_settings`, `inquiry`, `schema_migration` | Настройки, обращения и версии схемы |
+
+## Проверки
+
+```bash
+npm run lint
+npm run build
+npx playwright install chromium
+npm test
+```
+
+На Windows тесты используют установленный Chrome при наличии. Можно задать `PLAYWRIGHT_CHROMIUM_EXECUTABLE`. Тесты поднимают production-сборку на порту 3197 с отдельной базой и тестовыми аккаунтами. Для ручной проверки production-сборки с локальной базой задайте `LOCAL_PREVIEW=1` перед `npm start`.
+
+## Production
+
+1. Подготовьте PostgreSQL 16+ и Node.js 24 LTS. Настройте `DATABASE_URL` и канонический HTTPS-адрес `SITE_URL`. Пример переменных расположен в [.env.example](./.env.example).
+2. Выполните `npm ci`, `npm run db:migrate`, создайте аккаунт руководителя и запустите `npm run build`. Запустите `npm start` под менеджером процессов.
+3. Настройте HTTPS-прокси с сохранением исходного `Host`. Если прокси удаляет пользовательский `X-Real-IP` и подставляет проверенный адрес клиента, задайте `TRUST_PROXY=1`. Для нескольких экземпляров используйте одинаковый секрет `NEXT_SERVER_ACTIONS_ENCRYPTION_KEY` при сборке релиза.
+4. Настройте резервное копирование PostgreSQL. Снимок включает изображения, которые хранятся в `bytea`.
+5. Внесите подтверждённое расписание, фотографии, сведения о наборе и тексты клуба. Согласуйте политику и сведения об операторе до включения формы в настройках.
+
+Результаты вносятся вручную. Автоматический импорт требует доступа к API организатора. Рассылка и восстановление доступа по почте требуют настройки почтового сервиса. Заявки через форму доступны в админ-панели после включения формы.
+
+### Развёртывание на VPS через Docker Compose
+
+Для запуска на VPS установите Docker Engine с плагином Docker Compose. Направьте A-запись домена на публичный IPv4 сервера и откройте входящие TCP-порты 80 и 443. Сборка использует PostgreSQL 16 и Caddy с автоматическим HTTPS. База и сертификаты сохраняются в томах Docker.
+
+На VPS в каталоге проекта создайте `deploy.env` с двумя переменными. Укажите имя домена без схемы и пути, а пароль PostgreSQL сгенерируйте командой `openssl rand -hex 32`.
+
+```dotenv
+SITE_DOMAIN=academy.example
+POSTGRES_PASSWORD=<случайный пароль PostgreSQL>
+```
+
+Ограничьте доступ к файлу командой `chmod 600 deploy.env`. Запуск и первичная проверка выполняются так.
+
+```bash
+docker compose --env-file deploy.env up -d --build --wait
+docker compose --env-file deploy.env ps
+curl --fail https://academy.example/healthz
+```
+
+После успешного запуска руководитель создаёт свой аккаунт через интерактивный терминал сервера.
+
+```bash
+docker compose --env-file deploy.env exec app node scripts/db.mjs admin director "Руководитель клуба"
+```
+
+Для обновления файлов используйте ту же папку проекта и тот же `deploy.env`. Затем повторите команду запуска. Миграции применяются автоматически перед стартом приложения. Для нового сервера миграции создают начальное наполнение. Локальный контент, добавленный позднее, переносится отдельным экспортом базы.
+
+Создавайте резервную копию PostgreSQL перед обновлениями. Команда включает опубликованный контент и изображения.
+
+```bash
+install -d -m 700 backups
+umask 077
+docker compose --env-file deploy.env exec -T db pg_dump -U academy -d academy -Fc > "backups/academy-$(date +%F-%H%M).dump"
+```
+
+## Бренд и источники
+
+Используется предоставленная клубная [эмблема](./public/team-akademiya.png). Цвета взяты из её пикселей. Основной зелёный `#006024`, тёмный `#16140F`, белый `#FFFFFF`. Реальные фотографии добавляются через медиатеку и поля обложек. Загружайте фотографии несовершеннолетних, когда у клуба есть необходимые разрешения.
+
+Начальные публикации и возрастные группы опираются на [портал соревнований](https://football64.nagradion.ru/), [публикации администрации Энгельсского района](https://xn--c1aesfx9dc.xn--p1ai/news-line/109558-engelsskie-futbolisty-uspeshno-vystupili-v-gruppovom-etape-xxiv-oblastnogo-turnira-na-kubok-gubernatora-saratovskoj-oblasti), [2ГИС](https://2gis.ru/engels/firm/70000001065520204) и [Telegram-канал клуба](https://t.me/fk_akademy_engels). Для части записей требуется клубное подтверждение текущих команд, тренерского штата, расписания, набора, оборудования, параметров объектов и данных оператора.

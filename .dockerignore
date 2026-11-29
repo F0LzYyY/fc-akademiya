@@ -1,0 +1,16 @@
+.git
+.next
+node_modules
+.data
+.env
+.env.*
+deploy.env
+*.tsbuildinfo
+*.pem
+test-results
+playwright-report
+coverage
+backups
+*.dump
+*.log
+next-env.d.ts
