@@ -90,3 +90,13 @@ for (const share of document.querySelectorAll(".share")) {
     }
   });
 }
+const viewingDialog = document.querySelector("#viewing-dialog");
+if (viewingDialog instanceof HTMLDialogElement) {
+  for (const link of document.querySelectorAll("[data-viewing-open]")) {
+    link.addEventListener("click",event => {
+      if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      if (!viewingDialog.open) viewingDialog.showModal();
+    });
+  }
+}
