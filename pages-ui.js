@@ -39,57 +39,11 @@ function filterCollection(form) {
     const params = new URLSearchParams([...new FormData(form)].filter(([,value]) => value));
     const url = new URL(location.href);
     url.search = params.toString();
-    if (scope.id === "gallery") url.hash = "gallery";
     history.pushState(null,"",url);
     apply(params);
   });
   window.addEventListener("popstate",() => apply(new URLSearchParams(location.search)));
   apply(new URLSearchParams(location.search));
-}
-
-function filterBoard(board) {
-  const category = board.querySelector(".board-category select");
-  const team = board.querySelector(".board-team select");
-  const rows = Array.from(board.querySelectorAll("[data-board-category]"));
-  const tabs = Array.from(board.querySelectorAll("[data-board-tab]"));
-  const empty = board.querySelector(".board-empty");
-  const more = board.querySelector(".board-more");
-  let expanded = false;
-
-  function render() {
-    let matched = 0;
-    for (const row of rows) {
-      const type = row.dataset.boardCategory;
-      const matchesCategory = category.value === "all" || category.value === type ||
-        (category.value === "notices" && !["matches","schedule","contacts"].includes(type));
-      const matches = matchesCategory && (!team.value || row.dataset.boardTeam === team.value);
-      if (matches) matched++;
-      row.hidden = !matches || (!expanded && matched > 4);
-    }
-    for (const tab of tabs) tab.setAttribute("aria-pressed",String(tab.dataset.boardTab === category.value));
-    empty.hidden = matched > 0;
-    if (more) {
-      more.hidden = matched <= 4;
-      more.textContent = expanded ? "Свернуть" : "Показать ещё";
-    }
-  }
-
-  function reset() {
-    expanded = false;
-    render();
-  }
-
-  category.addEventListener("change",reset);
-  team.addEventListener("change",reset);
-  for (const tab of tabs) tab.addEventListener("click",() => {
-    category.value = tab.dataset.boardTab;
-    reset();
-  });
-  more?.addEventListener("click",() => {
-    expanded = !expanded;
-    render();
-  });
-  render();
 }
 
 function setupGallery(grid) {
@@ -120,7 +74,6 @@ function setupGallery(grid) {
 }
 
 for (const form of document.querySelectorAll(".filters")) filterCollection(form);
-for (const board of document.querySelectorAll(".board-widget")) filterBoard(board);
 for (const gallery of document.querySelectorAll(".gallery-grid")) setupGallery(gallery);
 
 for (const share of document.querySelectorAll(".share")) {
