@@ -18,9 +18,7 @@ function filterCollection(form) {
     const filters = fields.map(field => [field.name,field.value.trim().toLocaleLowerCase("ru")]).filter(([,value]) => value);
     for (const group of groups) {
       const status = params.get("category");
-      group.hidden = group.dataset.matchKind === "upcoming"
-        ? status === "completed" || status === "cancelled"
-        : status === "upcoming";
+      group.hidden = Boolean(status && group.dataset.matchKind !== status);
     }
     let visible = 0;
     for (const row of rows) {
@@ -46,35 +44,7 @@ function filterCollection(form) {
   apply(new URLSearchParams(location.search));
 }
 
-function setupGallery(grid) {
-  const dialog = grid.nextElementSibling;
-  if (!(dialog instanceof HTMLDialogElement)) return;
-  const buttons = Array.from(grid.querySelectorAll("button"));
-  const photo = dialog.querySelector("img");
-  const caption = dialog.querySelector(".lightbox-caption span");
-  const [previous,next] = dialog.querySelectorAll(".lightbox-caption button");
-  let index = 0;
-  function show(i) {
-    index = (i + buttons.length) % buttons.length;
-    const item = buttons[index].querySelector("img");
-    photo.src = item.src.replace(/-thumb\.webp$/, ".webp");
-    photo.alt = item.alt;
-    caption.textContent = item.alt;
-  }
-  buttons.forEach((button,i) => button.addEventListener("click",() => {
-    show(i);
-    dialog.showModal();
-  }));
-  previous.addEventListener("click",() => show(index - 1));
-  next.addEventListener("click",() => show(index + 1));
-  dialog.addEventListener("keydown",event => {
-    if (event.key === "ArrowLeft") show(index - 1);
-    if (event.key === "ArrowRight") show(index + 1);
-  });
-}
-
 for (const form of document.querySelectorAll(".filters")) filterCollection(form);
-for (const gallery of document.querySelectorAll(".gallery-grid")) setupGallery(gallery);
 
 for (const share of document.querySelectorAll(".share")) {
   share.querySelector("button").addEventListener("click",async () => {
